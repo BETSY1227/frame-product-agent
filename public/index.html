@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111311" />
+  <meta name="description" content="上传一张商品照，让 FRAME 帮你创作商品展示与真人互动场景。" />
+  <title>FRAME · 商品图 Agent</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FRAME 首页"><img src="/favicon.svg" alt="" /><span>frame<span class="brand-dot">.</span></span><span class="brand-divider"></span><span class="brand-caption">商品图 Agent</span></a>
+    <div class="header-right"><span class="workspace-label">你的 AI 摄影工作台</span><span class="connection" id="connection">正在连接</span></div>
+  </header>
+  <main>
+    <section class="welcome" id="welcome" aria-label="开始创作">
+      <div class="welcome-copy">
+        <p class="eyebrow"><span class="mini-spark">✳</span> LESS SHOOTING. MORE CREATING.</p>
+        <h1>一张商品照。<br /> <span>下一个好场景。</span></h1>
+        <p class="intro">把布景、光线和灵感交给我。<br />从一张原图，开始你的下一组商业大片。</p>
+        <div class="hero-tags"><span>保留商品细节</span><span>多场景创作</span><span>高清图片下载</span></div>
+      </div>
+      <div class="hero-visual">
+        <div class="back-frame"></div><div class="photo-frame"><img src="/sample.jpg" alt="示例商品原图：日光下的琥珀色香水瓶" /><div class="photo-caption"><span>EVERY PRODUCT HAS A STORY.</span><span>从这里开始</span></div></div>
+        <button class="try-sample" id="try-sample" type="button"><span>✳</span> 用这张商品照试试</button>
+        <div class="orbit-label">A NEW PERSPECTIVE</div>
+      </div>
+    </section>
+
+    <section class="conversation" id="conversation" aria-label="创作对话" aria-live="polite"></section>
+
+    <section class="compose-section" aria-label="生成商品图">
+      <div class="compose-heading"><span><span class="tiny-spark">✳</span> 让灵感成像</span><span class="hint">一张原图，无限可能</span></div>
+      <form id="composer" class="composer">
+        <div id="dropzone" class="dropzone">
+          <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif" hidden />
+          <button type="button" class="upload-button" id="upload-button">
+            <span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg><span>+</span></span>
+            <span><strong>上传商品原图</strong><span class="upload-help">点击选择、拖拽或粘贴图片</span></span>
+            <span class="upload-formats">JPG / PNG / WEBP / HEIC</span>
+          </button>
+          <div id="attachment" class="attachment" hidden><img id="attachment-image" alt="待生成的商品原图" /><div><strong id="attachment-name"></strong><span id="attachment-info"></span></div><button type="button" class="icon-button" id="remove-image" aria-label="移除商品图">×</button></div>
+        </div>
+        <label class="sr-only" for="prompt">描述你想要的画面（选填）</label>
+        <textarea id="prompt" maxlength="2000" rows="2" placeholder="描述你想要的画面，或直接交给我自由发挥…"></textarea>
+        <div class="composer-toolbar">
+          <div class="settings">
+            <div class="ratio-control">
+              <button id="ratio-button" class="setting-button" type="button" aria-expanded="false" aria-controls="ratio-menu" aria-label="画面尺寸"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 3v14M3 7h14" opacity=".5"/></svg><span id="ratio-value">1:1</span><span class="chevron"></span></button>
+              <div id="ratio-menu" class="ratio-menu" hidden><p>选择画幅</p><div id="ratio-options" class="ratio-options"></div></div>
+            </div>
+            <div class="select-wrap"><label class="sr-only" for="scene">场景类型</label><select id="scene"><option>两种都要</option><option>纯商品展示场景</option><option>人机交互场景</option></select><span class="chevron"></span></div>
+            <div class="count-control" aria-label="生成数量"><button type="button" id="count-minus" aria-label="减少一张">−</button><span><output id="count-value">2</output> 张</span><button type="button" id="count-plus" aria-label="增加一张">+</button></div>
+          </div>
+          <button class="generate-button" id="generate" type="submit" disabled><span class="button-spark">✳</span><span id="generate-label">生成</span><kbd>⌘ ↵</kbd></button>
+        </div>
+      </form>
+      <div id="form-message" class="form-message" role="status" hidden></div>
+      <div class="composer-note"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M4 7V5a4 4 0 0 1 8 0v2"/><rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M8 10v2"/></svg>图片自动压缩至 3 MB 以内</span><span>通常需要 1–2 分钟，让好画面慢慢发生</span></div>
+      <div class="suggestions" id="suggestions"><span>灵感起点</span><button type="button" data-prompt="柔和的自然日光，大面积留白，干净的极简商品摄影。">自然日光与留白 <span>＋</span></button><button type="button" data-prompt="高级杂志大片质感，讲究的构图和富有层次的光影，保留商品细节。">高级杂志质感 <span>＋</span></button><button type="button" data-prompt="自然真实的手持使用场景，聚焦商品，舒适的生活方式摄影。" data-scene="人机交互场景">真实手持场景 <span>＋</span></button></div>
+    </section>
+    <footer><span>FRAME STUDIO</span><span>好产品，值得被好好看见。</span><span>MADE WITH IMAGINATION</span></footer>
+  </main>
+  <dialog id="lightbox"><button id="close-lightbox" class="icon-button" aria-label="关闭图片预览">×</button><img id="lightbox-image" alt="生成图片预览" /><a id="lightbox-download" class="lightbox-download" download>下载成图</a></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

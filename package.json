@@ -1,0 +1,17 @@
+{
+  "name": "frame-product-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "configure": "node scripts/configure.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "heic-to": "1.4.2",
+    "sharp": "0.34.5"
+  }
+}
