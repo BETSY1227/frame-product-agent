@@ -1,0 +1,11 @@
+.secrets/
+.data/
+node_modules/
+.pnpm-store/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+验收结果/
+
