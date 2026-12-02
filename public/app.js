@@ -1,4 +1,5 @@
 const $ = selector => document.querySelector(selector);
+const isPreview = $('meta[name="frame-mode"]')?.content === 'preview';
 const state = { file: null, preview: '', ratio: '1:1', count: 2, preparing: false, submitting: false, jobs: new Map(), streams: new Map(), selection: 0 };
 const ratios = ['1:1', '3:4', '4:3', '2:3', '3:2', '16:9', '9:16'];
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -9,8 +10,8 @@ function message(text = '') { $('#form-message').textContent = text; $('#form-me
 function toast(text) { $('#toast').textContent = text; $('#toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('#toast').hidden = true, 3500); }
 function sync() {
   const busy = active() || state.submitting;
-  $('#generate').disabled = !state.file || state.preparing || busy;
-  $('#generate-label').textContent = state.preparing ? '处理照片中' : busy ? '创作进行中' : '生成';
+  $('#generate').disabled = isPreview || !state.file || state.preparing || busy;
+  $('#generate-label').textContent = state.preparing ? '处理照片中' : isPreview ? '本地版可生成' : busy ? '创作进行中' : '生成';
   $('#upload-button').disabled = state.preparing;
   $('#try-sample').disabled = state.preparing;
   $('#count-value').textContent = state.count;
@@ -19,7 +20,7 @@ function sync() {
   $('#ratio-value').textContent = state.ratio;
   document.body.classList.toggle('chat-mode', state.jobs.size > 0);
 }
-async function loadHeic() { return import('/vendor/heic-to.js'); }
+async function loadHeic() { return import('./vendor/heic-to.js'); }
 async function decode(blob) {
   try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
   catch {
@@ -87,7 +88,7 @@ $('#remove-image').addEventListener('click', () => {
   state.file = null; state.preview = ''; $('#attachment').hidden = true; $('#upload-button').hidden = false; message(); sync();
 });
 $('#try-sample').addEventListener('click', async () => {
-  try { const response = await fetch('/sample.jpg'); if (!response.ok) throw new Error('示例商品照读取失败'); await selectFile(new File([await response.blob()], 'images.jpeg', { type: 'image/jpeg' })); if (!$('#prompt').value.trim()) $('#prompt').value = '暖调高级香水商业摄影，保留琥珀色方形瓶身和黑色球形瓶盖。'; $('#prompt').focus(); }
+  try { const response = await fetch('./sample.jpg'); if (!response.ok) throw new Error('示例商品照读取失败'); await selectFile(new File([await response.blob()], 'images.jpeg', { type: 'image/jpeg' })); if (!$('#prompt').value.trim()) $('#prompt').value = '暖调高级香水商业摄影，保留琥珀色方形瓶身和黑色球形瓶盖。'; $('#prompt').focus(); }
   catch (error) { message(error.message); }
 });
 for (const event of ['dragenter','dragover']) $('#composer').addEventListener(event, e => { e.preventDefault(); $('#dropzone').classList.add('dragging'); });
@@ -144,7 +145,7 @@ function subscribe(job) {
   stream.onerror = () => { const card = document.querySelector(`#job-${job.id} .live-detail`); if (card) card.textContent = '连接暂时中断，正在自动重连；无需重复提交。'; };
 }
 $('#composer').addEventListener('submit', async e => {
-  e.preventDefault(); if (!state.file || state.preparing || state.submitting || active()) return;
+  e.preventDefault(); if (isPreview || !state.file || state.preparing || state.submitting || active()) return;
   state.submitting = true; sync(); message();
   const form = new FormData(); form.append('image', state.file); form.append('ratio', state.ratio); form.append('scene', $('#scene').value); form.append('count', String(state.count)); form.append('prompt', $('#prompt').value);
   try {
@@ -185,6 +186,14 @@ $('#close-lightbox').addEventListener('click', () => $('#lightbox').close());
 $('#lightbox').addEventListener('click', e => { if (e.target === $('#lightbox')) $('#lightbox').close(); });
 setInterval(() => { document.querySelectorAll('.elapsed:not([data-finished])').forEach(el => { const seconds = Math.floor((Date.now() - Number(el.dataset.start))/1000); el.textContent = duration(seconds); const turn = el.closest('.turn'); const job = state.jobs.get(turn.id.slice(4)); if (seconds > 120 && job && !job.images.length) { const description = turn.querySelector('.progress-description'); if (description) description.textContent = '这次创作比平时更久，仍在处理中；无需重复提交。'; } }); }, 1000);
 async function init() {
+  if (isPreview) {
+    $('#preview-notice').hidden = false;
+    $('#connection').textContent = '页面预览';
+    $('#connection').classList.add('offline');
+    $('.composer-note span:last-child').textContent = '在线预览不上传照片，也不会调用生图服务';
+    sync();
+    return;
+  }
   try {
     const [health, jobs] = await Promise.all([fetch('/api/health').then(r => r.json()), fetch('/api/jobs').then(r => r.json())]);
     $('#connection').textContent = health.configured ? '已就绪' : '待配置'; $('#connection').classList.toggle('offline', !health.configured);

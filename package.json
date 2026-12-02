@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/start.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
     "configure": "node scripts/configure.mjs"
   },
   "engines": {

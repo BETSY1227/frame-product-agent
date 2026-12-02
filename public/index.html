@@ -4,18 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#111311" />
+  <meta name="frame-mode" content="local" />
   <meta name="description" content="上传一张商品照，让 FRAME 帮你创作商品展示与真人互动场景。" />
   <title>FRAME · 商品图 Agent</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/style.css" />
-  <script type="module" src="/app.js"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="FRAME 首页"><img src="/favicon.svg" alt="" /><span>frame<span class="brand-dot">.</span></span><span class="brand-divider"></span><span class="brand-caption">商品图 Agent</span></a>
+    <a class="brand" href="./" aria-label="FRAME 首页"><img src="./favicon.svg" alt="" /><span>frame<span class="brand-dot">.</span></span><span class="brand-divider"></span><span class="brand-caption">商品图 Agent</span></a>
     <div class="header-right"><span class="workspace-label">你的 AI 摄影工作台</span><span class="connection" id="connection">正在连接</span></div>
   </header>
   <main>
+    <aside id="preview-notice" class="preview-notice" hidden><strong>在线预览</strong><p>体验照片压缩、画幅与场景选择。生成图片请使用本地工作台，照片只在当前浏览器中处理。</p><a href="https://github.com/BETSY1227/frame-product-agent#启动">查看本地启动说明</a></aside>
     <section class="welcome" id="welcome" aria-label="开始创作">
       <div class="welcome-copy">
         <p class="eyebrow"><span class="mini-spark">✳</span> LESS SHOOTING. MORE CREATING.</p>
@@ -24,7 +26,7 @@
         <div class="hero-tags"><span>保留商品细节</span><span>多场景创作</span><span>高清图片下载</span></div>
       </div>
       <div class="hero-visual">
-        <div class="back-frame"></div><div class="photo-frame"><img src="/sample.jpg" alt="示例商品原图：日光下的琥珀色香水瓶" /><div class="photo-caption"><span>EVERY PRODUCT HAS A STORY.</span><span>从这里开始</span></div></div>
+        <div class="back-frame"></div><div class="photo-frame"><img src="./sample.jpg" alt="示例商品原图：日光下的琥珀色香水瓶" /><div class="photo-caption"><span>EVERY PRODUCT HAS A STORY.</span><span>从这里开始</span></div></div>
         <button class="try-sample" id="try-sample" type="button"><span>✳</span> 用这张商品照试试</button>
         <div class="orbit-label">A NEW PERSPECTIVE</div>
       </div>

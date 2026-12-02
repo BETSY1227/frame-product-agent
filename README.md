@@ -2,6 +2,16 @@
 
 本地商品图工作台：一个创意输入框、商品图上传、参数选择和 Chat 图片流。使用自己的界面和服务端代理，没有 Dify iframe。
 
+## 在线预览
+
+[打开 GitHub Pages 预览](https://betsy1227.github.io/frame-product-agent/)
+
+预览版可选择照片、在浏览器中压缩，以及调整画幅、场景、数量和创意输入。照片不会上传，生图按钮明确标注“本地版可生成”。完整生图、进度与图片下载请按下面的说明启动本地版。
+
+GitHub Pages 只承载静态文件，不能运行本项目的 Node 后端。`.github/workflows/pages.yml` 在每次推送 `main` 后自动执行 `pnpm run build:pages` 并部署 `dist/`。构建仅复制页面、示例照片和 HEIC 转码库，不会发布服务端、密钥、生成历史或验收图片。Pages 发布源设为 **GitHub Actions**，不需要配置 Dify Secret。
+
+本地预览构建：`pnpm install --frozen-lockfile` 后执行 `pnpm run build:pages`，使用任意静态服务器打开 `dist/`。本地工作台继续使用 `public/` 与原来的启动方式。
+
 ## 启动
 
 当前电脑已安装依赖并配置好加密密钥。双击本目录的 `启动工作台.command`，或在本目录执行：
